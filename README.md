@@ -6,6 +6,7 @@ Tablero con clima (Open-Meteo), tipo de cambio (Frankfurter), días festivos (Na
 APK
 
 Lista para instalar: apk/DoloresHoy.apk (16.3 MB)
+
 Salida de Flutter: build/app/outputs/flutter-apk/app-release.apk
 
 Para compilarla:
@@ -23,40 +24,52 @@ secrets.json no se sube al repositorio; copia secrets.json.example y pon tu clav
 
 Estructura
 
-lib/
-  dominio/: excepciones (mensajeSeguro) y modelos (Clima, TipoCambio, Festivo, ResumenWiki, FotoAstronomica).
-  datos/: cliente_seguro (la única puerta a internet), config_claves y servicios (una clase por API).
-  presentacion/: tablero_viewmodel (Carga<T> por tarjeta) y pantalla_tablero.
-  main.dart
-test/
-  ayudas, cliente_seguro_test, servicios_test, seguridad_test, tablero_viewmodel_test
+lib/dominio/: excepciones (mensajeSeguro) y modelos (Clima, TipoCambio, Festivo, ResumenWiki, FotoAstronomica).
+
+lib/datos/: cliente_seguro (la única puerta a internet), config_claves y servicios (una clase por API).
+
+lib/presentacion/: tablero_viewmodel (Carga<T> por tarjeta) y pantalla_tablero.
+
+lib/main.dart: el arranque de la app.
+
+test/: ayudas, cliente_seguro_test, servicios_test, seguridad_test, tablero_viewmodel_test
+
 secrets.json.example: plantilla sin secretos.
 
 
 Evidencia del ciclo TDD
 
 1. Rojo: las pruebas se escriben primero y fallan.
+
 Las pruebas de test/ se escribieron antes que el código. Al correr flutter test con lib/ todavía vacía, nada compila.
 
 2. Error real atrapado por una prueba.
+
 redactar() ocultaba la clave con uri.replace(queryParameters: ...), pero Uri codifica los asteriscos y el log quedaba como api_key=%2A%2A%2A. La prueba "oculta la clave pero conserva el resto" falló (Expected: contains 'api_key=***'). Se corrigió armando la query a mano, con *** literal para los secretos.
 
 3. Refactor: limpiar sin romper nada.
+
 flutter analyze señaló avisos de estilo. Se corrigieron y se volvió a analizar hasta dejar flutter analyze limpio.
 
 4. Verde: las 39 pruebas pasan.
+
 Las 39 pruebas del proyecto pasan tras completar el ciclo de desarrollo y correcciones (ver la sección Pruebas de escritorio).
 
 5. Compilación del APK.
+
 El APK de liberación se compila en modo release para android-arm64.
 
 
 Qué cubren las pruebas
 
 Cliente seguro: rechaza http:// sin hacer la petición, acentos, cabeceras Accept y User-Agent, 429, 500, sin red, timeout, límite de tamaño, HTML en lugar de JSON.
+
 Logs: redactar oculta api_key=*** y conserva lo demás.
+
 5 APIs: clima y coordenadas, tipo de cambio, festivos desde hoy (frontera), Wikipedia con path injection, NASA con y sin clave, video, http, 403.
+
 Seguridad: ConfigClaves nunca imprime la clave, DEMO_KEY, clave vacía, mensajeSeguro no filtra detalles, soloHttps.
+
 Tablero: 5 tarjetas listas, una API caída no tumba a las demás, sin internet no truena, estado de carga.
 
 Correr las pruebas:
@@ -69,19 +82,24 @@ Pruebas de escritorio
 Se corrieron en Visual Studio Code con el comando flutter test. Cada captura muestra el archivo de prueba abierto y, en la terminal, el nombre de cada prueba y el resultado. En total son 39 pruebas y todas pasan.
 
 1. cliente_seguro_test.dart (11 pruebas): solo HTTPS, cabeceras, errores 429 y 500, sin red, timeout, límite de tamaño, HTML en lugar de JSON y redactar para los logs.
-![](capturas/prueba_01_cliente_seguro_test.png)
+
+![](capturas/01_cliente_seguro_test.png)
 
 2. seguridad_test.dart (7 pruebas): ConfigClaves, mensajeSeguro y soloHttps.
-![](capturas/prueba_02_seguridad_test.png)
+
+![](capturas/02_seguridad_test.png)
 
 3. servicios_test.dart (17 pruebas): las 5 APIs: clima, tipo de cambio, festivos, Wikipedia y NASA.
-![](capturas/prueba_03_servicios_test.png)
+
+![](capturas/03_servicios_test.png)
 
 4. tablero_viewmodel_test.dart (4 pruebas): las 5 tarjetas cargan, una API caída no afecta a las demás, sin internet la app no se cae y el estado de carga.
-![](capturas/prueba_04_tablero_viewmodel_test.png)
+
+![](capturas/04_tablero_viewmodel_test.png)
 
 5. Todas las pruebas juntas (flutter test): 39 pruebas, todas pasan.
-![](capturas/prueba_05_todas_las_pruebas.png)
+
+![](capturas/05_todas_las_pruebas.png)
 
 
 Capturas de la app
@@ -89,23 +107,29 @@ Capturas de la app
 Tomadas en un teléfono físico con el APK instalado.
 
 Tablero completo
+
 ![](capturas/app_01_tablero.png)
 
 Foto de la NASA
+
 ![](capturas/app_02_nasa.png)
 
 Error: modo avión
+
 ![](capturas/app_04_modo_avion.png)
 
 
 Qué probar en la app
 
 Todo bien: abre la app con internet. Resultado: las 5 tarjetas se llenan casi al mismo tiempo.
+
 Sin internet: activa el modo avión y jala para recargar. Resultado: las 5 tarjetas muestran un mensaje amable.
 
 
 Cómo correr el proyecto
 
 flutter pub get
+
 flutter test
+
 flutter run
