@@ -43,9 +43,15 @@ Evidencia del ciclo TDD
 
 Las pruebas de test/ se escribieron antes que el código. Al correr flutter test con lib/ todavía vacía, nada compila.
 
+![](capturas/error_01_rojo_no_compila.png)
+
+
 2. Error real atrapado por una prueba.
 
 redactar() ocultaba la clave con uri.replace(queryParameters: ...), pero Uri codifica los asteriscos y el log quedaba como api_key=%2A%2A%2A. La prueba "oculta la clave pero conserva el resto" falló (Expected: contains 'api_key=***'). Se corrigió armando la query a mano, con *** literal para los secretos.
+
+![](capturas/error_02_redactar.png)
+
 
 3. Refactor: limpiar sin romper nada.
 
